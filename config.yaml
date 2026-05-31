@@ -1,0 +1,8 @@
+path: 'Path to training and validation datasets'
+train: images
+val: validation\images
+
+names: 
+  0: knives
+  1: guns
+  2: masks
