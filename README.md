@@ -92,12 +92,18 @@ The dataset is not included in this repository due to size. Images were annotate
 ## Project Structure
 
 ```
+├── evaluation_metrics/        
+    ├── training_1/           # holds evaluation metrics for the first training  
+    └── training_2 /          # holds evaluation metrics for the first training  
+├── sample_detection_results/ # contains sample images and videos passed through the model  
+├── weights/
+    ├── training_1            # First model
+│   └── traininf_2            # Second model
 ├── train.py                  # Main training script
 ├── detect_webcam.py          # Real-time webcam detection
 ├── detect_video.py           # Run detection on a video file
 ├── detect_images.py          # Run detection on image folder
 ├── resume_training.py        # Resume interrupted training
-├── plot_metrics.py           # Plot training evaluation metrics
 ├── config.yaml               # Dataset configuration file
 ├── weights/
 │   └── best.pt               # Best trained model weights
