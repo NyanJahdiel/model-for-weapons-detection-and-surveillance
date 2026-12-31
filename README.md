@@ -1,5 +1,5 @@
 # model-for-weapons-detection-and-surveillance
-Real-time surveillance system leveraging YOLO and custom trained deep learning models to detects threats. Threats limited to Guns, Knives and masked individuals. 
+Real-time surveillance system leveraging YOLO and custom trained deep learning models to detect threats. Threats limited to Guns, Knives and masked individuals.
 
 A real-time, cost-effective AI surveillance system that detects security threats — including **firearms**, **knives**, and **face masks** — using custom-trained YOLOv8 and YOLOv11 models deployed on edge hardware (Raspberry Pi + ESP32-CAM).
 
@@ -76,6 +76,8 @@ Dataset expanded to **~10,800 images** with improved class balance. Trained over
 
 > The second iteration showed significant improvement, particularly in mask detection, and reduced false positives from 36 to just 8 on the same 300-image test set.
 
+Precision, recall and mAP are measured on the held-out validation set (see Dataset below).
+
 ---
 
 ## Dataset
@@ -84,6 +86,7 @@ Dataset expanded to **~10,800 images** with improved class balance. Trained over
 - Images sourced from open online repositories, cinematic content, and real-life recordings
 - All annotations manually labeled with bounding boxes
 - Label format (YOLO): `class_id x_center y_center width height`
+- Split 80/20 into a training set (`images/`) and a separate validation set (`validation/images/`)
 
 The dataset is not included in this repository due to size. Images were annotated using standard YOLO labeling tools.
 
@@ -92,21 +95,19 @@ The dataset is not included in this repository due to size. Images were annotate
 ## Project Structure
 
 ```
-├── evaluation_metrics/        
-    ├── training_1/           # holds evaluation metrics for the first training  
-    └── training_2 /          # holds evaluation metrics for the first training  
-├── sample_detection_results/ # contains sample images and videos passed through the model  
+├── evaluation_metrics/
+│   ├── training_1/           # Evaluation metrics for the first training run
+│   └── training_2/           # Evaluation metrics for the second training run
+├── sample_detection_results/ # Sample images and a demo video passed through the model
 ├── weights/
-    ├── training_1            # First model
-│   └── traininf_2            # Second model
+│   ├── training_1.pt         # First model (iteration 1)
+│   └── training_2.pt         # Second model (iteration 2, best)
 ├── train.py                  # Main training script
+├── resume_training.py        # Resume interrupted training
 ├── detect_webcam.py          # Real-time webcam detection
 ├── detect_video.py           # Run detection on a video file
-├── detect_images.py          # Run detection on image folder
-├── resume_training.py        # Resume interrupted training
+├── detect_image.py           # Run detection on images
 ├── config.yaml               # Dataset configuration file
-├── weights/
-│   └── best.pt               # Best trained model weights
 └── README.md
 ```
 
@@ -140,7 +141,7 @@ model.train(
 from ultralytics import YOLO
 import cv2
 
-model = YOLO('weights/best.pt')
+model = YOLO('weights/training_2.pt')
 cap = cv2.VideoCapture(0)
 cap.set(3, 640)
 cap.set(4, 640)
@@ -163,8 +164,8 @@ cv2.destroyAllWindows()
 
 ```yaml
 path: /path/to/dataset
-train: /path/to/dataset/images
-val: /path/to/dataset/images
+train: images              # 80% of images, for training
+val: validation/images     # 20% held out for validation
 
 names:
   0: knives
@@ -205,7 +206,8 @@ Both devices must be connected to the same local network. The ESP32-CAM's IP add
 
 ## Author
 
-**Nyan Jahdiel K.**  
+**Nyan Jahdiel K.**
+
 ---
 
 ## References
